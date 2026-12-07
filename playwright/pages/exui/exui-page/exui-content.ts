@@ -29,7 +29,7 @@ export const components = {
     selector: "div[data-module='govuk-error-summary']",
   },
   uploadDocError: {
-    selector: 'span.error-message',
+    selector: 'span.error-message, span.govuk-error-message',
   },
 };
 
