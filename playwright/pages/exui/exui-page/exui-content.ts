@@ -1,7 +1,7 @@
 export const buttons = {
   submit: {
     title: 'Submit',
-    selector: 'button[type=submit]',
+    selector: 'ccd-case-edit button[type=submit]',
   },
 };
 
