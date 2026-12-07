@@ -38,7 +38,7 @@ export const dropdowns = {
 export const buttons = {
   go: {
     title: 'go',
-    selector: "ccd-event-trigger button[type='submit']",
+    selector: "//button[normalize-space()='Go']",
   },
 };
 
