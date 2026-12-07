@@ -132,6 +132,12 @@ export default abstract class BasePage {
     await locator.fill(input.toString());
   }
 
+  @BoxedDetailedStep(classKey, 'key', 'selector')
+  @TruthyParams(classKey, 'key', 'selector')
+  protected async pressKey(key: string, selector: string) {
+    await this.page.locator(selector).press(key);
+  }
+
   @BoxedDetailedStep(classKey, 'input', 'label')
   @TruthyParams(classKey, 'input', 'label')
   protected async inputTextByLabel(

@@ -21,6 +21,9 @@ export default class MediationSuccessful1Page extends ExuiPage(BasePage) {
     await super.inputText(DateHelper.getTwoDigitDay(date), inputs.mediationDay.selector);
     await super.inputText(DateHelper.getTwoDigitMonth(date), inputs.mediationMonth.selector);
     await super.inputText(date.getFullYear(), inputs.mediationYear.selector);
+    // Tab out so CCD clears its partial-date error now; otherwise the Continue click blurs the
+    // field, the error disappears, the page shifts up and the click misses the button.
+    await super.pressKey('Tab', inputs.mediationYear.selector);
   }
 
   async submit() {
