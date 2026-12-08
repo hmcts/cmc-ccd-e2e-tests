@@ -90,7 +90,8 @@ export default defineConfig({
     },
     {
       name: 'safari-full-functional',
-      use: { ...devices['Desktop Safari'] },
+      // WebKit also enforces the legacy moneyclaims CSP form-action on redirects (see above)
+      use: { ...devices['Desktop Safari'], bypassCSP: true },
       dependencies: ['users-auth-setup'],
       timeout: 432_000,
     },
