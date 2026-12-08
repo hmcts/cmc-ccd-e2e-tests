@@ -1153,6 +1153,17 @@ export default abstract class BasePage {
     });
   }
 
+  @BoxedDetailedStep(classKey, 'selector')
+  @TruthyParams(classKey, 'selector')
+  protected async expectEnabled(
+    selector: string,
+    options: { message?: string; timeout?: number } = {},
+  ) {
+    await pageExpect(this.page.locator(selector), { message: options.message }).toBeEnabled({
+      timeout: options.timeout,
+    });
+  }
+
   @BoxedDetailedStep(classKey, 'selector', 'text')
   @TruthyParams(classKey, 'selector', 'text')
   protected async expectInputValue(

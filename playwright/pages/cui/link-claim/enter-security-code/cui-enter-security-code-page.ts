@@ -16,6 +16,6 @@ export default class CuiEnterSecurityCodePage extends CuiEvent(BasePage) {
   async fillSecurityCode(securityCode: string) {
     await super.inputText(securityCode, inputs.securityCode.selector);
     await super.pressKey('Tab', inputs.securityCode.selector);
-    await super.clickSaveAndContinue();
+    await super.clickSubmit();
   }
 }
