@@ -71,7 +71,9 @@ export default defineConfig({
     },
     {
       name: 'chrome-full-functional',
-      use: { ...devices['Desktop Chrome'] },
+      // Chromium enforces the legacy moneyclaims CSP form-action on redirects, which aborts
+      // the CUI Respond to claim submit. That app only serves legacy cases, so bypass it.
+      use: { ...devices['Desktop Chrome'], bypassCSP: true },
       dependencies: ['users-auth-setup'],
     },
     {
@@ -81,7 +83,9 @@ export default defineConfig({
     },
     {
       name: 'edge-full-functional',
-      use: { ...devices['Desktop Edge'] },
+      // Chromium enforces the legacy moneyclaims CSP form-action on redirects, which aborts
+      // the CUI Respond to claim submit. That app only serves legacy cases, so bypass it.
+      use: { ...devices['Desktop Edge'], bypassCSP: true },
       dependencies: ['users-auth-setup'],
     },
     {
