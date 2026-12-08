@@ -105,6 +105,10 @@ export default abstract class BasePage {
     }
   }
 
+  protected async isTextVisible(text: string, options: { exact?: boolean } = {}) {
+    return this.page.getByText(text, { exact: options.exact }).first().isVisible();
+  }
+
   protected async isDomain(url: string) {
     const currentDomain = getDomain(this.page.url());
     const urlDomain = getDomain(url);

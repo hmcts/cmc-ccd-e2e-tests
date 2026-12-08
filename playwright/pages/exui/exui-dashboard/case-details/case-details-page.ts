@@ -41,6 +41,10 @@ export default class CaseDetailsPage extends ExuiPage(BasePage) {
     });
   }
 
+  async hasEventConflictError() {
+    return super.isTextVisible(errorMessages.eventConflict);
+  }
+
   async retryChooseNextStep(event: ExuiEvents) {
     console.log(`Starting event: ${event}`);
     await super.retryAction(

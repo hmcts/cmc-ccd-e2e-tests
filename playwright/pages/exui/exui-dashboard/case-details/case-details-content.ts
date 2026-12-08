@@ -61,6 +61,7 @@ export const getSuccessBannerText = (caseId: number, event: ExuiEvents) =>
   `Case ${getFormattedClaimNumber(caseId)} has been updated with event: ${event}`;
 
 export const errorMessages = {
+  eventConflict: 'another action happened at the same time',
   breathingSpace:
     'This Event cannot be triggered since the claim is no longer part of the online civil money claims journey',
 };

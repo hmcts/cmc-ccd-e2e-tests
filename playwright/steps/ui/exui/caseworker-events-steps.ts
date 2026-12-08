@@ -20,15 +20,34 @@ export default class CaseworkerEventsSteps extends BaseSteps {
     this.exuiDashboardFactory = exuiDashboardFactory;
   }
 
-  async ClaimNotes() {
+  // CCD rejects an event when something else updated the case after it started ("another action
+  // happened at the same time"). Submitting again reuses the stale event token, so start it again.
+  private async retryEventOnConflict(event: () => Promise<void>, retries = 2) {
     const { caseDetailsPage } = this.exuiDashboardFactory;
-    await caseDetailsPage.retryChooseNextStep(CaseworkerEvents.CLAIM_NOTES);
+    for (let attempt = 0; ; attempt++) {
+      try {
+        await event();
+        return;
+      } catch (error) {
+        if (attempt >= retries || !(await caseDetailsPage.hasEventConflictError())) throw error;
+        console.log('Event conflicted with another update to the case, starting it again');
+        await caseDetailsPage.goToCaseDetails(this.ccdCaseData.id);
+        await caseDetailsPage.verifyContent(this.ccdCaseData);
+      }
+    }
+  }
 
-    const { claimNotesSubmitPage } = this.caseworkerEventsFactory;
-    await claimNotesSubmitPage.verifyContent(this.ccdCaseData);
-    await claimNotesSubmitPage.submit();
+  async ClaimNotes() {
+    await this.retryEventOnConflict(async () => {
+      const { caseDetailsPage } = this.exuiDashboardFactory;
+      await caseDetailsPage.retryChooseNextStep(CaseworkerEvents.CLAIM_NOTES);
 
-    await caseDetailsPage.verifySuccessEvent(this.ccdCaseData.id, CaseworkerEvents.CLAIM_NOTES);
+      const { claimNotesSubmitPage } = this.caseworkerEventsFactory;
+      await claimNotesSubmitPage.verifyContent(this.ccdCaseData);
+      await claimNotesSubmitPage.submit();
+
+      await caseDetailsPage.verifySuccessEvent(this.ccdCaseData.id, CaseworkerEvents.CLAIM_NOTES);
+    });
   }
 
   async ChangeClaimantDetails() {
@@ -83,23 +102,25 @@ export default class CaseworkerEventsSteps extends BaseSteps {
   }
 
   async ManageDocuments() {
-    const { caseDetailsPage } = this.exuiDashboardFactory;
-    await caseDetailsPage.retryChooseNextStep(CaseworkerEvents.MANAGE_DOCUMENTS);
+    await this.retryEventOnConflict(async () => {
+      const { caseDetailsPage } = this.exuiDashboardFactory;
+      await caseDetailsPage.retryChooseNextStep(CaseworkerEvents.MANAGE_DOCUMENTS);
 
-    const { manageDocumentsPage } = this.caseworkerEventsFactory;
-    await manageDocumentsPage.verifyContent(this.ccdCaseData);
-    await manageDocumentsPage.enterDocumentDetais();
-    await manageDocumentsPage.submit();
+      const { manageDocumentsPage } = this.caseworkerEventsFactory;
+      await manageDocumentsPage.verifyContent(this.ccdCaseData);
+      await manageDocumentsPage.enterDocumentDetais();
+      await manageDocumentsPage.submit();
 
-    const { manageDocumentsSubmitPage } = this.caseworkerEventsFactory;
-    await manageDocumentsSubmitPage.verifyContent(this.ccdCaseData);
-    await manageDocumentsSubmitPage.submit();
+      const { manageDocumentsSubmitPage } = this.caseworkerEventsFactory;
+      await manageDocumentsSubmitPage.verifyContent(this.ccdCaseData);
+      await manageDocumentsSubmitPage.submit();
 
-    await caseDetailsPage.verifySuccessEvent(
-      this.ccdCaseData.id,
-      CaseworkerEvents.MANAGE_DOCUMENTS,
-    );
-    await caseDetailsPage.verifyUploadedDocuments();
+      await caseDetailsPage.verifySuccessEvent(
+        this.ccdCaseData.id,
+        CaseworkerEvents.MANAGE_DOCUMENTS,
+      );
+      await caseDetailsPage.verifyUploadedDocuments();
+    });
   }
 
   async InvalidHwfNumber() {
@@ -231,17 +252,19 @@ export default class CaseworkerEventsSteps extends BaseSteps {
   }
 
   async IssuePaperDefenceForms() {
-    const { caseDetailsPage } = this.exuiDashboardFactory;
-    await caseDetailsPage.retryChooseNextStep(CaseworkerEvents.ISSUE_PAPER_DEFENCE_FORMS);
+    await this.retryEventOnConflict(async () => {
+      const { caseDetailsPage } = this.exuiDashboardFactory;
+      await caseDetailsPage.retryChooseNextStep(CaseworkerEvents.ISSUE_PAPER_DEFENCE_FORMS);
 
-    const { issuePaperDefenceFormsSubmitPage } = this.caseworkerEventsFactory;
-    await issuePaperDefenceFormsSubmitPage.verifyContent(this.ccdCaseData);
-    await issuePaperDefenceFormsSubmitPage.submit();
+      const { issuePaperDefenceFormsSubmitPage } = this.caseworkerEventsFactory;
+      await issuePaperDefenceFormsSubmitPage.verifyContent(this.ccdCaseData);
+      await issuePaperDefenceFormsSubmitPage.submit();
 
-    await caseDetailsPage.verifySuccessEvent(
-      this.ccdCaseData.id,
-      CaseworkerEvents.ISSUE_PAPER_DEFENCE_FORMS,
-    );
+      await caseDetailsPage.verifySuccessEvent(
+        this.ccdCaseData.id,
+        CaseworkerEvents.ISSUE_PAPER_DEFENCE_FORMS,
+      );
+    });
   }
 
   async PaperResponseReviewed() {
@@ -393,55 +416,61 @@ export default class CaseworkerEventsSteps extends BaseSteps {
   }
 
   async EnterBreathingSpace() {
-    const { caseDetailsPage } = this.exuiDashboardFactory;
-    await caseDetailsPage.retryChooseNextStep(CaseworkerEvents.ENTER_BREATHING_SPACE);
+    await this.retryEventOnConflict(async () => {
+      const { caseDetailsPage } = this.exuiDashboardFactory;
+      await caseDetailsPage.retryChooseNextStep(CaseworkerEvents.ENTER_BREATHING_SPACE);
 
-    const { enterBreathingSpace1Page } = this.caseworkerEventsFactory;
-    await enterBreathingSpace1Page.verifyContent(this.ccdCaseData);
-    await enterBreathingSpace1Page.submit();
+      const { enterBreathingSpace1Page } = this.caseworkerEventsFactory;
+      await enterBreathingSpace1Page.verifyContent(this.ccdCaseData);
+      await enterBreathingSpace1Page.submit();
 
-    const { enterBreathingSpace2Page } = this.caseworkerEventsFactory;
-    await enterBreathingSpace2Page.verifyContent(this.ccdCaseData);
-    await enterBreathingSpace2Page.enterBreathingSpaceDetails();
-    await enterBreathingSpace2Page.submit();
+      const { enterBreathingSpace2Page } = this.caseworkerEventsFactory;
+      await enterBreathingSpace2Page.verifyContent(this.ccdCaseData);
+      await enterBreathingSpace2Page.enterBreathingSpaceDetails();
+      await enterBreathingSpace2Page.submit();
 
-    const { enterBreathingSpaceSubmitPage } = this.caseworkerEventsFactory;
-    await enterBreathingSpaceSubmitPage.verifyContent(this.ccdCaseData);
-    await enterBreathingSpaceSubmitPage.submit();
+      const { enterBreathingSpaceSubmitPage } = this.caseworkerEventsFactory;
+      await enterBreathingSpaceSubmitPage.verifyContent(this.ccdCaseData);
+      await enterBreathingSpaceSubmitPage.submit();
 
-    await caseDetailsPage.verifySuccessEvent(
-      this.ccdCaseData.id,
-      CaseworkerEvents.ENTER_BREATHING_SPACE,
-    );
+      await caseDetailsPage.verifySuccessEvent(
+        this.ccdCaseData.id,
+        CaseworkerEvents.ENTER_BREATHING_SPACE,
+      );
+    });
   }
 
   async LiftBreathingSpace() {
-    const { caseDetailsPage } = this.exuiDashboardFactory;
-    await caseDetailsPage.retryChooseNextStep(CaseworkerEvents.LIFT_BREATHING_SPACE);
+    await this.retryEventOnConflict(async () => {
+      const { caseDetailsPage } = this.exuiDashboardFactory;
+      await caseDetailsPage.retryChooseNextStep(CaseworkerEvents.LIFT_BREATHING_SPACE);
 
-    const { liftBreathingSpacePage } = this.caseworkerEventsFactory;
-    await liftBreathingSpacePage.verifyContent(this.ccdCaseData);
-    await liftBreathingSpacePage.enterBreathingSpaceDetails();
-    await liftBreathingSpacePage.submit();
+      const { liftBreathingSpacePage } = this.caseworkerEventsFactory;
+      await liftBreathingSpacePage.verifyContent(this.ccdCaseData);
+      await liftBreathingSpacePage.enterBreathingSpaceDetails();
+      await liftBreathingSpacePage.submit();
 
-    await caseDetailsPage.verifySuccessEvent(
-      this.ccdCaseData.id,
-      CaseworkerEvents.LIFT_BREATHING_SPACE,
-    );
+      await caseDetailsPage.verifySuccessEvent(
+        this.ccdCaseData.id,
+        CaseworkerEvents.LIFT_BREATHING_SPACE,
+      );
+    });
   }
 
   async CaseHandedToCCBC() {
-    const { caseDetailsPage } = this.exuiDashboardFactory;
-    await caseDetailsPage.retryChooseNextStep(CaseworkerEvents.CASE_HANDED_TO_CCBC);
+    await this.retryEventOnConflict(async () => {
+      const { caseDetailsPage } = this.exuiDashboardFactory;
+      await caseDetailsPage.retryChooseNextStep(CaseworkerEvents.CASE_HANDED_TO_CCBC);
 
-    const { caseHandedToCCBCSubmitPage } = this.caseworkerEventsFactory;
-    await caseHandedToCCBCSubmitPage.verifyContent(this.ccdCaseData);
-    await caseHandedToCCBCSubmitPage.submit();
+      const { caseHandedToCCBCSubmitPage } = this.caseworkerEventsFactory;
+      await caseHandedToCCBCSubmitPage.verifyContent(this.ccdCaseData);
+      await caseHandedToCCBCSubmitPage.submit();
 
-    await caseDetailsPage.verifySuccessEvent(
-      this.ccdCaseData.id,
-      CaseworkerEvents.CASE_HANDED_TO_CCBC,
-    );
+      await caseDetailsPage.verifySuccessEvent(
+        this.ccdCaseData.id,
+        CaseworkerEvents.CASE_HANDED_TO_CCBC,
+      );
+    });
   }
 
   async EnterBreathingSpaceError() {
