@@ -15,6 +15,7 @@ export default class CuiEnterClaimNumberPage extends CuiEvent(BasePage) {
 
   async fillClaimNumber(claimNumber: string) {
     await super.inputText(claimNumber, inputs.claimNumber.selector);
+    await super.pressKey('Tab', inputs.claimNumber.selector);
     await super.clickSubmit();
   }
 }

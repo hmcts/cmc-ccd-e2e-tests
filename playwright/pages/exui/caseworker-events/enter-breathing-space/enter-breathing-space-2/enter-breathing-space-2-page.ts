@@ -29,6 +29,9 @@ export default class EnterBreathingSpace2Page extends ExuiPage(BasePage) {
       inputs.respiteStart.month.selector,
     );
     await super.inputText(startDate.getFullYear(), inputs.respiteStart.year.selector);
+    // Tab out so CCD clears its partial-date error now; otherwise the next click blurs the
+    // field, the error disappears, the page shifts up and the click misses its target.
+    await super.pressKey('Tab', inputs.respiteStart.year.selector);
 
     await super.retryClickBySelectorTimeout(radioButtons.standardBreathingSpace.selector, () =>
       super.expectOptionChecked(radioButtons.standardBreathingSpace.selector, { timeout: 500 }),
@@ -38,6 +41,7 @@ export default class EnterBreathingSpace2Page extends ExuiPage(BasePage) {
     await super.inputText(DateHelper.getTwoDigitDay(endDate), inputs.respiteEnd.day.selector);
     await super.inputText(DateHelper.getTwoDigitMonth(endDate), inputs.respiteEnd.month.selector);
     await super.inputText(endDate.getFullYear(), inputs.respiteEnd.year.selector);
+    await super.pressKey('Tab', inputs.respiteEnd.year.selector);
   }
 
   async submit() {

@@ -11,7 +11,17 @@ type TestDataFixture = {
   _testData: TestData;
 };
 
+// On demo, Dynatrace's browser monitoring requests /ruxitagentjs_* from the citizen UI's own host.
+// CUI redirects that to /session-timeout, which clears the session cookie, so the next
+// form post (such as the first-contact security code) has no session and never gets a response.
+// Real-user monitoring is not under test, so block it.
+const dynatraceRum = /js-cdn\.dynatrace\.com|\/ruxitagentjs_/;
+
 export const test = base.extend<TestDataFixture>({
+  context: async ({ context }, use) => {
+    await context.route(dynatraceRum, (route) => route.abort());
+    await use(context);
+  },
   page: async ({ page }, use, testInfo) => {
     await use(page);
     await pageTeardown(page, testInfo);

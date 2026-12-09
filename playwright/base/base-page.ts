@@ -105,6 +105,10 @@ export default abstract class BasePage {
     }
   }
 
+  protected async isTextVisible(text: string, options: { exact?: boolean } = {}) {
+    return this.page.getByText(text, { exact: options.exact }).first().isVisible();
+  }
+
   protected async isDomain(url: string) {
     const currentDomain = getDomain(this.page.url());
     const urlDomain = getDomain(url);
@@ -130,6 +134,12 @@ export default abstract class BasePage {
     let locator = this.page.locator(selector);
     locator = this.getNewLocator(locator, options.containerSelector, options.index, options.first);
     await locator.fill(input.toString());
+  }
+
+  @BoxedDetailedStep(classKey, 'key', 'selector')
+  @TruthyParams(classKey, 'key', 'selector')
+  protected async pressKey(key: string, selector: string) {
+    await this.page.locator(selector).press(key);
   }
 
   @BoxedDetailedStep(classKey, 'input', 'label')
@@ -1143,6 +1153,17 @@ export default abstract class BasePage {
     options: { message?: string; timeout?: number } = {},
   ) {
     await pageExpect(this.page.locator(selector), { message: options.message }).toBeChecked({
+      timeout: options.timeout,
+    });
+  }
+
+  @BoxedDetailedStep(classKey, 'selector')
+  @TruthyParams(classKey, 'selector')
+  protected async expectEnabled(
+    selector: string,
+    options: { message?: string; timeout?: number } = {},
+  ) {
+    await pageExpect(this.page.locator(selector), { message: options.message }).toBeEnabled({
       timeout: options.timeout,
     });
   }

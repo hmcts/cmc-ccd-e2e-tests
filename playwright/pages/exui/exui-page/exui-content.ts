@@ -1,7 +1,7 @@
 export const buttons = {
   submit: {
     title: 'Submit',
-    selector: 'button[type=submit]',
+    selector: 'ccd-case-edit button[type=submit]',
   },
 };
 
@@ -29,7 +29,7 @@ export const components = {
     selector: "div[data-module='govuk-error-summary']",
   },
   uploadDocError: {
-    selector: 'span.error-message',
+    selector: 'span.error-message, span.govuk-error-message',
   },
 };
 

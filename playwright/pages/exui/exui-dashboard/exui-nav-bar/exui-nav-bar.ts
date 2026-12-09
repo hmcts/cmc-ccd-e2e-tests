@@ -9,7 +9,9 @@ export default class ExuiNavBar extends BasePage {
   }
 
   async clickSignOut() {
-    await super.clickBySelector(links.signOut.selector);
+    // ExUI's header markup varies (the Sign out <a> has no href, and some layouts drop the
+    // hmcts-header class), so find it by its text
+    await super.clickByText(links.signOut.title, { exact: true });
     await super.expectDomain('idam-web-public');
   }
 }

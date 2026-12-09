@@ -41,6 +41,10 @@ export default class CaseDetailsPage extends ExuiPage(BasePage) {
     });
   }
 
+  async hasEventConflictError() {
+    return super.isTextVisible(errorMessages.eventConflict);
+  }
+
   async retryChooseNextStep(event: ExuiEvents) {
     console.log(`Starting event: ${event}`);
     await super.retryAction(
@@ -51,9 +55,11 @@ export default class CaseDetailsPage extends ExuiPage(BasePage) {
             await super.selectFromDropdown(event, dropdowns.nextStep.selector, {
               timeout: 5_000,
             });
+            // ExUI sometimes misses a selection made before the page is ready and leaves Go disabled
+            await super.expectEnabled(buttons.go.selector, { timeout: 5_000 });
           },
           undefined,
-          { retries: 1 },
+          { retries: 2 },
         );
         await super.clickBySelector(buttons.go.selector);
       },
