@@ -1,4 +1,6 @@
 import { test } from '../playwright-fixtures/index';
+import config from '../config/config';
+import Environment from '../enums/environment';
 
 test.describe('Full reject', async () => {
   test('Claimant creates claim, then defendant rejects and caseworker verifies defendant reject event', async ({ IdamSteps, CreateClaimSteps, ApiCaseDataSteps, OcmcDashboardSteps, DefendantResponseSteps, ExuiDashboardSteps }) => {
@@ -9,7 +11,13 @@ test.describe('Full reject', async () => {
     await ApiCaseDataSteps.delay(3000);
     await ApiCaseDataSteps.FetchClaimStoreCaseDataWithLetterId();
     await ApiCaseDataSteps.FetchClaimSecurityPin();
-    await DefendantResponseSteps.CuiLinkClaim();
+    if (config.environment === Environment.PREVIEW) {
+      // A PR preview has its own claim store, which AAT CUI cannot see, so link the defendant through the API.
+      await ApiCaseDataSteps.LinkDefendantToClaim();
+      await IdamSteps.DefendantLogin();
+    } else {
+      await DefendantResponseSteps.CuiLinkClaim();
+    }
     await OcmcDashboardSteps.GoToDefendantClaimDetails();
     await DefendantResponseSteps.GoToResponseDashboard();
     await DefendantResponseSteps.ConfirmYourDetails();
