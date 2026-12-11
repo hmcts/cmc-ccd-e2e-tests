@@ -1,7 +1,7 @@
 import { AllMethodsStep } from '../../decorators/test-steps';
 import RequestsFactory from '../../requests/requests-factory';
 import TestData from '../../models/test-data';
-import { judge } from '../../config/users';
+import { defendants, judge } from '../../config/users';
 import BaseApiSteps from '../../base/base-api-steps';
 import CCDCaseData from '../../models/case-data/ccd-case-data';
 
@@ -87,6 +87,14 @@ export default class ApiCaseDataSteps extends BaseApiSteps {
     const { idamRequests } = this.requestsFactory;
     this.setClaimSecurityPin = await idamRequests.getSecurityPin(
       this.claimStoreCaseData.letterHolderId,
+    );
+  }
+
+  async LinkDefendantToClaim() {
+    const { claimStoreRequests } = this.requestsFactory;
+    await claimStoreRequests.linkDefendantToClaim(
+      this.claimStoreCaseData.referenceNumber,
+      defendants[this.workerIndex],
     );
   }
 

@@ -1,5 +1,7 @@
+import config from '../../../config/config';
 import { defendants } from '../../../config/users';
 import { AllMethodsStep } from '../../../decorators/test-steps';
+import Environment from '../../../enums/environment';
 import CuiLinkClaimFactory from '../../../pages/cui/link-claim/cui-link-claim-factory';
 import IdamFactory from '../../../pages/idam/idam-factory';
 import OcmcDashboardFactory from '../../../pages/ocmc/dashboard/ocmc-dashboard-factory';
@@ -160,9 +162,12 @@ export default class DefendantResponseSteps extends ResponseSteps {
     const { defendantResponseDashboardPage } = this.defendantResponseFactory;
     await defendantResponseDashboardPage.checkAndSubmit();
 
-    const { eligibilityAndDiversityPage } = this.defendantResponseFactory;
-    await eligibilityAndDiversityPage.verifyContent();
-    await eligibilityAndDiversityPage.chooseNoEligibiltyQuestions();
+    // PR previews have no equality and diversity (PCQ) service, so the frontend skips that page.
+    if (config.environment !== Environment.PREVIEW) {
+      const { eligibilityAndDiversityPage } = this.defendantResponseFactory;
+      await eligibilityAndDiversityPage.verifyContent();
+      await eligibilityAndDiversityPage.chooseNoEligibiltyQuestions();
+    }
 
     const { defendantResponseCheckYourAnswersPage } = this.defendantResponseFactory;
     await defendantResponseCheckYourAnswersPage.verifyContent();
